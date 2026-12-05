@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Explore how a machine learning model estimates smoking status from bio-signals and routine health measurements.">
+    <meta name="theme-color" content="#080b15">
+    <title>PulseScope | Bio-signal prediction lab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script defer src="models.js"></script>
+    <script defer src="app.js"></script>
+    <script defer src="atmosphere.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#prediction-panel">Skip to prediction lab</a>
+    <header class="site-header" id="overview">
+      <div class="container header-inner">
+        <a class="brand" href="#overview" aria-label="PulseScope home">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          PulseScope
+        </a>
+        <nav aria-label="Main navigation">
+          <a href="#overview">Overview</a>
+          <a href="#prediction-panel">Prediction lab</a>
+          <a href="#method">Method</a>
+        </nav>
+        <span class="engine-status"><span aria-hidden="true"></span><span id="engine-mode">Browser inference</span></span>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-grid" aria-hidden="true"></div>
+        <canvas class="atmosphere" aria-hidden="true"></canvas>
+        <div class="container hero-inner">
+          <div class="hero-copy">
+            <p class="eyebrow hero-eyebrow"><span></span> Bio-signal research project</p>
+            <h1 id="hero-title">Read the<br><em>smoke signals.</em></h1>
+            <p class="hero-lede">Explore how machine learning estimates smoking status from routine health measurements.</p>
+            <div class="hero-actions">
+              <a class="button primary-button" href="#prediction-panel">Open prediction lab</a>
+              <a class="button quiet-button" href="#prediction-panel" data-fill-sample>Try a sample profile</a>
+            </div>
+          </div>
+          <figure class="hero-visual" aria-label="Concept illustration of lungs sculpted from frosted glass">
+            <div class="visual-orbit" aria-hidden="true"></div>
+            <div class="visual-orbit inner-orbit" aria-hidden="true"></div>
+            <div class="visual-tilt" aria-hidden="true">
+              <img src="assets/lungs.webp" alt="" width="1200" height="800" fetchpriority="high">
+            </div>
+            <span class="visual-cross cross-top" aria-hidden="true"></span>
+            <span class="visual-cross cross-bottom" aria-hidden="true"></span>
+            <figcaption><span aria-hidden="true"></span> Respiratory system · illustration</figcaption>
+          </figure>
+        </div>
+        <div class="container">
+          <dl class="hero-stats">
+            <div><dt>Full model inputs</dt><dd>22</dd></div>
+            <div><dt>Compact model inputs</dt><dd>18</dd></div>
+            <div><dt>Smoking status classes</dt><dd>2</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="container lab-section" id="prediction-panel" aria-labelledby="lab-title">
+        <div class="section-heading">
+          <p class="eyebrow"><span></span> Interactive demo</p>
+          <h2 id="lab-title">Prediction lab</h2>
+          <p>Enter a profile or load example measurements to run the classifier.</p>
+        </div>
+        <div class="lab-grid">
+          <form id="prediction-form" class="panel prediction-form" novalidate>
+            <div class="panel-heading">
+              <h3>Profile measurements</h3>
+              <button class="button quiet-button" type="button" data-fill-sample>Load sample</button>
+            </div>
+            <fieldset class="model-switcher">
+              <legend>Model route</legend>
+              <div class="model-options">
+                <label class="model-option">
+                  <input type="radio" name="model" value="full" checked>
+                  <span>Full model <small>22 inputs</small></span>
+                </label>
+                <label class="model-option">
+                  <input type="radio" name="model" value="compact">
+                  <span>Compact model <small>18 inputs</small></span>
+                </label>
+              </div>
+            </fieldset>
+            <div id="field-groups"></div>
+            <div class="form-actions">
+              <p id="form-progress" class="form-progress">0 of 22 inputs filled</p>
+              <button class="button primary-button" type="submit" id="submit-btn">Run prediction</button>
+            </div>
+            <p class="error-banner" id="error-banner" role="alert" hidden></p>
+          </form>
+
+          <aside class="panel result-panel" id="result-card" aria-labelledby="output-title">
+            <div class="panel-heading">
+              <h3 id="output-title">Prediction output</h3>
+              <span class="output-state" id="output-state" data-tone="idle">Ready</span>
+            </div>
+            <div class="result-content" role="status" aria-atomic="true">
+              <div class="score-ring" id="score-ring">
+                <div class="score-ring-inner">
+                  <strong id="score-value">—</strong>
+                  <span>Smoking probability</span>
+                </div>
+              </div>
+              <p class="result-message" id="result-message">Run a profile to see its estimated smoking probability.</p>
+              <dl class="result-details" id="result-details" hidden>
+                <div><dt>Predicted class</dt><dd id="result-label"></dd></div>
+                <div><dt>Model</dt><dd id="result-model"></dd></div>
+              </dl>
+            </div>
+            <p class="privacy-note" id="privacy-note">Measurements stay in this browser session.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="container method-section" id="method" aria-labelledby="method-title">
+        <div class="section-heading">
+          <p class="eyebrow"><span></span> About the project</p>
+          <h2 id="method-title">From signals to a score.</h2>
+        </div>
+        <div class="method-grid">
+          <article>
+            <h3>Measurements</h3>
+            <p>The classifier uses body measurements, blood pressure, blood chemistry and sensory test results. The full route also includes hearing grades, urine protein and dental findings.</p>
+          </article>
+          <article>
+            <h3>Classification</h3>
+            <p>The browser models use logistic regression trained on this project’s dataset. Each route uses its own set of inputs to produce a probability for the smoking class.</p>
+          </article>
+          <article>
+            <h3>Interpretation</h3>
+            <p>A model score of 50% or higher maps to the smoking class in the browser demo. PulseScope is a research prototype for exploring model behavior.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <a class="brand" href="#overview" aria-label="PulseScope home">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          PulseScope
+        </a>
+        <p>Smoking status prediction using bio-signals</p>
+      </div>
+    </footer>
+  </body>
+</html>
